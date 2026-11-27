@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W5SNfE8BYDPVPIHBBxJ3octha2l2b/Hk5VOi9i4WG2c='; style-src 'sha256-wUg2M2v7/LNZs24cPkKL6/rkL/5HQ8yjnQsdbLstRbA='; img-src 'none'; font-src 'none'; connect-src https://fg-dashboard-auth.cntt-fg.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'; manifest-src 'none'; worker-src 'none'; frame-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F.I.T GROUP — Trung tâm nộp dữ liệu</title>
+<style>
+  :root { --bg:#f5f5f4; --s1:#fff; --s2:#f9f8f6; --bd:#e6e4df; --tx:#16130f; --tx2:#52514e; --mu:#85837d;
+          --red:#e2231a; --red2:#c91d15; --ink:#a5001a; --good:#0f7a3d; --goodbg:#e7f6ec; --warn:#8a5a00; --warnbg:#fef3c7;
+          --bad:#b3261e; --badbg:#fde8e7; --info:#1f4f99; --infobg:#e8f0fd; --sh:0 1px 2px rgba(20,18,14,.06),0 6px 16px rgba(20,18,14,.08); }
+  html:not(.fg-ok) body { display:none !important; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:14px/1.5 Roboto,"Segoe UI",Arial,sans-serif; }
+  header { background:#16130f; color:#f5f4f1; padding:14px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header .logo { font-weight:900; letter-spacing:.5px; }
+  header .logo b { color:var(--red); }
+  header .sub { color:#c3c2b7; font-size:13px; }
+  main { max-width:820px; margin:20px auto 40px; padding:0 16px; }
+  .crumb { font-size:13px; color:var(--tx2); margin-bottom:10px; }
+  .crumb b { color:var(--tx); }
+  .card { background:var(--s1); border:1px solid var(--bd); border-radius:14px; box-shadow:var(--sh); padding:20px 22px; margin-bottom:14px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  .muted { color:var(--mu); font-size:12.5px; }
+  .steps { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 0; padding:0; list-style:none; }
+  .steps li { font-size:12px; padding:4px 10px; border-radius:20px; background:var(--s2); border:1px solid var(--bd); color:var(--mu); }
+  .steps li.on { background:var(--tx); color:#fff; border-color:var(--tx); }
+  .steps li.xong { background:var(--goodbg); color:var(--good); border-color:#bfe5cc; }
+  .drop { border:2px dashed #cfccc4; border-radius:12px; padding:26px 16px; text-align:center; background:var(--s2); cursor:pointer; }
+  .drop.over { border-color:var(--red); background:#fff5f4; }
+  .drop b { color:var(--tx); }
+  label { display:block; font-weight:700; font-size:13px; margin:12px 0 4px; }
+  input[type=text], input[type=password] { width:100%; max-width:360px; padding:9px 12px; font-size:15px; border:1px solid #cfccc4; border-radius:10px; background:#fff; color:var(--tx); }
+  input.otp { max-width:180px; letter-spacing:6px; font-size:22px; text-align:center; font-family:Consolas,monospace; }
+  input:focus { outline:2px solid #f3b2ad; border-color:var(--red); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+  button { font:inherit; font-weight:700; font-size:14px; border-radius:22px; padding:9px 18px; cursor:pointer; border:1px solid var(--bd); background:var(--s1); color:var(--tx2); }
+  button.chinh { background:var(--red); border-color:var(--red); color:#fff; }
+  button.chinh:hover { background:var(--red2); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .tb { border-radius:10px; padding:10px 14px; margin-top:12px; font-size:13.5px; }
+  .tb.loi { background:var(--badbg); color:var(--bad); border:1px solid #f4c0bc; }
+  .tb.canh { background:var(--warnbg); color:var(--warn); border:1px solid #f3d98a; }
+  .tb.tot { background:var(--goodbg); color:var(--good); border:1px solid #bfe5cc; }
+  .tb.tin { background:var(--infobg); color:var(--info); border:1px solid #c6d7f5; }
+  .kq { list-style:none; margin:10px 0 0; padding:0; font-size:13px; }
+  .kq li { padding:3px 0; }
+  .kq li.d::before { content:"✔ "; color:var(--good); font-weight:700; }
+  .kq li.c::before { content:"⚠ "; color:var(--warn); font-weight:700; }
+  .kq li.h::before { content:"✖ "; color:var(--bad); font-weight:700; }
+  table.bn { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px; }
+  table.bn th { text-align:left; width:34%; color:var(--tx2); font-weight:500; padding:6px 8px; border-bottom:1px solid var(--bd); vertical-align:top; }
+  table.bn td { padding:6px 8px; border-bottom:1px solid var(--bd); word-break:break-all; }
+  .mono { font-family:Consolas,"Courier New",monospace; font-size:12.5px; }
+  .tt { display:inline-block; font-weight:900; padding:4px 12px; border-radius:20px; font-size:14px; }
+  .tt.tot { background:var(--goodbg); color:var(--good); } .tt.tin { background:var(--infobg); color:var(--info); }
+  .tt.canh { background:var(--warnbg); color:var(--warn); } .tt.loi { background:var(--badbg); color:var(--bad); }
+  .tt.cho { background:var(--s2); color:var(--tx2); border:1px solid var(--bd); }
+  ol.td { margin:10px 0 0; padding-left:20px; font-size:13px; color:var(--tx2); }
+  .chon a { display:block; padding:12px 14px; border:1px solid var(--bd); border-radius:12px; margin-top:8px; color:var(--tx); text-decoration:none; background:var(--s2); }
+  .chon a:hover { border-color:var(--red); }
+  .an { display:none !important; }
+  footer { text-align:center; color:var(--mu); font-size:12px; margin:24px 0; }
+  @media print { header, .crumb, .steps, .row, footer, #b1, #b2, #b3, #b4, #chon { display:none !important; } body { background:#fff; } .card { box-shadow:none; border:1px solid #999; } }
+</style>
+</head>
+<body>
+<header><span class="logo">F.I.T <b>GROUP</b></span><span class="sub">Trung tâm nộp dữ liệu — Cổng Báo cáo Điều hành</span></header>
+<main>
+  <div class="crumb" id="crumb">Trung tâm nộp dữ liệu</div>
+
+  <section class="card" id="dau">
+    <h1 id="tieude">Nộp dữ liệu nguồn</h1>
+    <div class="muted" id="mota">Chọn loại dữ liệu cần nộp.</div>
+    <ol class="steps" id="buoc"><li data-b="1">1. Chọn tệp</li><li data-b="2">2. Đăng nhập tài khoản nộp</li><li data-b="3">3. Mã 6 số</li><li data-b="4">4. Theo dõi</li><li data-b="5">5. Biên nhận</li></ol>
+  </section>
+
+  <section class="card an" id="chon">
+    <h2>Chọn loại dữ liệu</h2>
+    <div class="chon" id="dsLoai"></div>
+  </section>
+
+  <section class="card an" id="b1">
+    <h2>Bước 1 — Chọn tệp</h2>
+    <div class="drop" id="vung" tabindex="0" role="button" aria-label="Chọn tệp"><b>Kéo thả tệp vào đây</b> hoặc bấm để chọn<br><span class="muted" id="goiY"></span></div>
+    <input type="file" id="tep" class="an">
+    <ul class="kq" id="kqKiem"></ul>
+    <div id="tb1"></div>
+    <div class="row"><button class="chinh" id="tiep1" disabled>Tiếp tục</button><span class="muted">Tệp được kiểm tra, nén và tính mã băm ngay trên máy này trước khi gửi.</span></div>
+  </section>
+
+  <section class="card an" id="b2">
+    <h2>Bước 2 — Tài khoản nộp dữ liệu</h2>
+    <div class="muted">Dùng <b>tài khoản nộp</b> do IT cấp (khác mật khẩu xem báo cáo). Mật khẩu không rời khỏi máy này: trình duyệt chỉ tạo khoá ký tạm thời và xoá ô mật khẩu ngay.</div>
+    <label for="tk">Tài khoản</label><input type="text" id="tk" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32">
+    <label for="mk">Mật khẩu</label><input type="password" id="mk" autocomplete="off" maxlength="256">
+    <div id="tb2"></div>
+    <div class="row"><button class="chinh" id="xacThuc">Tiếp tục</button><button id="lai2">Chọn tệp khác</button></div>
+  </section>
+
+  <section class="card an" id="b3">
+    <h2>Bước 3 — Mã 6 số trên ứng dụng Authenticator</h2>
+    <div class="muted">Mở ứng dụng Authenticator trên điện thoại, nhập mã 6 số đang hiện cho tài khoản <b id="tkHien"></b>. Mỗi mã chỉ dùng được 1 lần.</div>
+    <label for="otp">Mã 6 số</label><input type="text" id="otp" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <div id="tb3"></div>
+    <div class="row"><button class="chinh" id="nop">Nộp dữ liệu</button><button id="lai3">Đăng nhập lại</button></div>
+  </section>
+
+  <section class="card an" id="b4">
+    <h2>Bước 4 — Máy chủ đang xử lý</h2>
+    <div>Trạng thái: <span class="tt cho" id="ttHien">Đang gửi…</span></div>
+    <ol class="td" id="dongThoiGian"></ol>
+    <div id="tb4"></div>
+    <div class="muted">Có thể mất vài phút (kiểm tra định dạng, quét virus, nạp vào kho). Giữ trang này mở; đóng trang không huỷ việc nộp — dùng mã tiếp nhận để tra lại với IT.</div>
+  </section>
+
+  <section class="card an" id="b5">
+    <h2>Biên nhận nộp dữ liệu</h2>
+    <div><span class="tt" id="kqCuoi"></span></div>
+    <table class="bn"><tbody id="bienNhan"></tbody></table>
+    <div id="tb5"></div>
+    <div class="row"><button class="chinh" id="chepMa">Chép mã tiếp nhận</button><button id="inBn">In biên nhận</button><button id="nopKhac">Nộp tệp khác</button><button id="veBc">Về báo cáo</button></div>
+  </section>
+</main>
+<footer>Cổng Báo cáo Điều hành · F.I.T GROUP · Trang không lưu mật khẩu, không dùng cookie hay bộ nhớ trình duyệt.</footer>
+<script>
+"use strict";
+(function () {
+  // Chong nhung khung (CSP meta khong ho tro frame-ancestors): bi nhung -> giu trang trong, dung han.
+  if (window.top !== window.self) return;
+  document.documentElement.classList.add("fg-ok");
+
+  var WORKER = "https://fg-dashboard-auth.cntt-fg.workers.dev";
+  var TOKEN_SONG = 240000, NGHI = 6000, HAN_CHO = 900000, HAN_KHOA = 600000;
+  var MAU_TK = /^[a-z0-9][a-z0-9-]{2,31}$/, HEX32 = /^[0-9a-f]{32}$/, HEX64 = /^[0-9a-f]{64}$/;
+  var MAU_TOKEN = /^[0-9a-f]{32}\.[0-9]{13}\.[0-9a-f]{64}$/;
+  var XONG = ["dat", "trung", "lech", "loi", "tu-choi", "nhiem", "loi-quet", "qua-gio", "loi-tien-trinh"];
+  var LOI_DANG_NHAP = "Tài khoản, mật khẩu hoặc mã 6 số không đúng. Vui lòng nhập lại.";
+
+  // Danh muc (C5: chi bat DongTien). Them phong/loai = them cau hinh, khong lam trang moi (CT-Q165 A).
+  var PHONG = { taichinh: { ten: "Ban Tài Chính" } };
+  var LOAI = {
+    DongTien: { phong: "taichinh", ten: "Báo cáo dòng tiền", nen: "gzip", khuon: "html-utf8",
+                coNen: 52428800, coGoc: 314572800, mauTen: /^Bao_cao_Dong_Tien_\d{4}-\d{2}-\d{2}( \(\d{1,2}\))?\.html$/,
+                viDu: "Bao_cao_Dong_Tien_2026-11-26.html", baoCao: "./#dept/taichinh-dongtien",
+                moTa: "Tệp HTML xuất từ Trung tâm Báo cáo Dòng tiền của Ban Tài Chính." }
+  };
+  var TRANG_THAI = {
+    "dang-kiem": ["Đang kiểm tra định dạng và quét virus", "cho"], "cho-nap": ["Đã quét sạch — chờ nạp vào kho", "cho"],
+    "dang-nap": ["Đang nạp vào kho dữ liệu", "cho"], "dat": ["ĐẠT — đã nạp vào kho dữ liệu", "tot"],
+    "trung": ["TRÙNG — nội dung này đã được nạp trước đó, hệ thống không nạp lại", "tin"],
+    "lech": ["LỆCH — số liệu không khớp đối soát, IT sẽ kiểm tra", "canh"], "loi": ["LỖI khi nạp — IT sẽ kiểm tra", "loi"],
+    "tu-choi": ["BỊ TỪ CHỐI — tệp không đúng khuôn mẫu", "loi"], "nhiem": ["PHÁT HIỆN MÃ ĐỘC — tệp đã bị huỷ", "loi"],
+    "loi-quet": ["Máy quét virus lỗi — chưa nhận tệp, IT kiểm tra", "loi"], "qua-gio": ["Quá giờ xử lý — IT kiểm tra", "loi"],
+    "loi-tien-trinh": ["Lỗi tiến trình — IT kiểm tra", "loi"]
+  };
+  var DAU_CAM = [[[0x4d, 0x5a], "tệp chạy Windows (MZ)"], [[0x7f, 0x45, 0x4c, 0x46], "tệp chạy ELF"], [[0x23, 0x21], "script"],
+                 [[0xd0, 0xcf, 0x11, 0xe0], "Office cũ/OLE"], [[0x50, 0x4b, 0x03, 0x04], "tệp nén ZIP/Office"], [[0x1f, 0x8b], "tệp nén gzip"],
+                 [[0x25, 0x50, 0x44, 0x46], "PDF"], [[0x52, 0x61, 0x72, 0x21], "nén RAR"], [[0x37, 0x7a, 0xbc, 0xaf], "nén 7z"],
+                 [[0xca, 0xfe, 0xba, 0xbe], "Mach-O/Java"], [[0x4d, 0x53, 0x43, 0x46], "nén CAB"], [[0x7b, 0x5c, 0x72, 0x74, 0x66], "RTF"]];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var enc = new TextEncoder();
+  var S = { loai: null, l: null, tep: null, tk: "", K: null, kLuc: 0, kHen: null, ma: "", token: "", tokenLuc: 0, dangGui: false, guiLuc: null, nhatKy: [] };
+
+  function hex(buf) { var b = new Uint8Array(buf), s = ""; for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? "0" : "") + b[i].toString(16); return s; }
+  function tuHex(h) { var o = new Uint8Array(h.length / 2); for (var i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16); return o; }
+  function b64url(s) { var b = enc.encode(s), t = ""; for (var i = 0; i < b.length; i++) t += String.fromCharCode(b[i]); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function sha256(buf) { return crypto.subtle.digest("SHA-256", buf).then(hex); }
+  function coDep(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : n >= 1024 ? (n / 1024).toFixed(1) + " KB" : n + " byte"; }
+  function gio(d) { return d.toLocaleString("vi-VN", { hour12: false }); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function xoa(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+  function bao(o, loai, txt) { xoa($(o)); if (txt) $(o).appendChild(el("div", "tb " + loai, txt)); }
+  function hien(id) {
+    ["chon", "b1", "b2", "b3", "b4", "b5"].forEach(function (x) { $(x).classList.toggle("an", x !== id); });
+    var n = { b1: 1, b2: 2, b3: 3, b4: 4, b5: 5 }[id] || 0;
+    Array.prototype.forEach.call($("buoc").children, function (li) { var b = +li.getAttribute("data-b"); li.className = b === n ? "on" : b < n ? "xong" : ""; });
+    $("buoc").classList.toggle("an", !n);
+  }
+
+  // ---------- goi Worker (chi 1 dich trong connect-src) ----------
+  function goi(duong, o) {
+    o = o || {};
+    return fetch(WORKER + duong, { method: o.method || "GET", headers: o.headers || {}, body: o.body, mode: "cors", credentials: "omit",
+                                   cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" })
+      .then(function (r) { return r.text().then(function (t) { var d = null; try { d = JSON.parse(t); } catch (e) {} return { s: r.status, d: d || {} }; }); },
+            function () { return { s: 0, d: {} }; });
+  }
+  function layToken() {
+    return goi("/nonce").then(function (r) {
+      if (r.s !== 200 || !MAU_TOKEN.test(r.d.token || "")) throw new Error("nonce");
+      S.token = r.d.token; S.tokenLuc = Date.now(); return S.token;
+    });
+  }
+  function ky(phan) { return crypto.subtle.sign("HMAC", S.K, enc.encode(phan.join("\n"))).then(hex); }
+  function boKhoa() { S.K = null; S.kLuc = 0; S.token = ""; if (S.kHen) { clearTimeout(S.kHen); S.kHen = null; } }
+
+  // ---------- chon loai (?phong=&loai=) ----------
+  function khoiDong() {
+    var q = new URLSearchParams(location.search), loai = q.get("loai") || "", phong = q.get("phong") || "";
+    var ds = Object.keys(LOAI);
+    if (!(Object.prototype.hasOwnProperty.call(LOAI, loai) && (!phong || LOAI[loai].phong === phong))) loai = ds.length === 1 && !phong ? ds[0] : "";
+    if (!loai) {
+      var dsL = $("dsLoai"); xoa(dsL);
+      ds.filter(function (k) { return !phong || LOAI[k].phong === phong || !Object.prototype.hasOwnProperty.call(PHONG, phong); }).forEach(function (k) {
+        var a = el("a"); a.href = "?phong=" + encodeURIComponent(LOAI[k].phong) + "&loai=" + encodeURIComponent(k);
+        a.appendChild(el("b", null, LOAI[k].ten)); a.appendChild(el("div", "muted", PHONG[LOAI[k].phong].ten + " — " + LOAI[k].moTa)); dsL.appendChild(a);
+      });
+      hien("chon"); return;
+    }
+    S.loai = loai; S.l = LOAI[loai];
+    $("tieude").textContent = "Nộp " + S.l.ten.toLowerCase();
+    $("mota").textContent = S.l.moTa;
+    xoa($("crumb")); $("crumb").appendChild(document.createTextNode("Trung tâm nộp dữ liệu › " + PHONG[S.l.phong].ten + " › "));
+    $("crumb").appendChild(el("b", null, S.l.ten));
+    $("goiY").textContent = "Tên tệp dạng " + S.l.viDu + " · tối đa " + coDep(S.l.coGoc);
+    $("tep").accept = ".html";
+    hien("b1");
+  }
+
+  // ---------- B1: kiem so bo (T1) + nen + ma bam, tat ca tren may ----------
+  function batDau(a, b) { for (var i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return a.length >= b.length; }
+  function kiemNoiDung(goc, ten) {
+    var hong = [], canh = [], dau = goc.subarray(0, 16);
+    for (var i = 0; i < DAU_CAM.length; i++) if (batDau(dau, DAU_CAM[i][0])) { hong.push("Nội dung là " + DAU_CAM[i][1] + ", không phải trang HTML."); return { hong: hong, canh: canh }; }
+    if (goc.indexOf(0) >= 0) { hong.push("Tệp có byte rỗng (NUL) — không phải văn bản HTML."); return { hong: hong, canh: canh }; }
+    var dec = new TextDecoder("utf-8", { fatal: true }), CH = 4194304, dauTxt = "";
+    try {
+      for (var p = 0; p < goc.length; p += CH) { var t = dec.decode(goc.subarray(p, p + CH), { stream: true }); if (!p) dauTxt = t.slice(0, 4096); }
+      dec.decode();
+    } catch (e) { hong.push("Tệp không phải văn bản UTF-8."); return { hong: hong, canh: canh }; }
+    var dt = dauTxt.replace(/^[﻿\s]+/, "").toLowerCase();
+    if (!(dt.indexOf("<!doctype html") === 0 || dt.indexOf("<html") === 0)) hong.push("Tệp không bắt đầu bằng <!DOCTYPE html> hoặc <html>.");
+    var m = /(\d{4})-(\d{2})-(\d{2})/.exec(ten);
+    if (m) {
+      var ngay = new Date(+m[1], +m[2] - 1, +m[3]), homNay = new Date(); homNay.setHours(0, 0, 0, 0);
+      if (ngay.getFullYear() !== +m[1] || ngay.getMonth() !== +m[2] - 1 || ngay.getDate() !== +m[3]) hong.push("Ngày trong tên tệp không hợp lệ (" + m[0] + ").");
+      else if (ngay - homNay > 86400000) canh.push("Ngày trong tên tệp (" + m[0] + ") ở tương lai — kiểm tra lại có chọn đúng tệp không.");
+      else if (homNay - ngay > 45 * 86400000) canh.push("Ngày trong tên tệp (" + m[0] + ") cách đây hơn 45 ngày — kiểm tra lại có chọn đúng tệp không.");
+    }
+    if (goc.length < 2048) canh.push("Tệp rất nhỏ (" + coDep(goc.length) + ") — có thể là tệp trống/xuất lỗi.");
+    return { hong: hong, canh: canh };
+  }
+  function dongKq(cls, txt) { $("kqKiem").appendChild(el("li", cls, txt)); }
+  function chonTep(f) {
+    S.tep = null; $("tiep1").disabled = true; xoa($("kqKiem")); bao("tb1");
+    if (!f) return;
+    var l = S.l, ten = String(f.name || "").normalize("NFC");
+    if (!l.mauTen.test(ten)) { dongKq("h", "Tên tệp \"" + ten + "\" không đúng mẫu. Mẫu đúng: " + l.viDu + " (có thể kèm \" (1)\")."); return; }
+    dongKq("d", "Tên tệp đúng mẫu: " + ten);
+    if (!f.size || f.size > l.coGoc) { dongKq("h", "Tệp rỗng hoặc lớn hơn " + coDep(l.coGoc) + "."); return; }
+    bao("tb1", "tin", "Đang kiểm tra, nén và tính mã băm trên máy…");
+    var goc, kh = { loai: S.loai, tenB64: b64url(ten), nen: l.nen, coGoc: f.size };
+    f.arrayBuffer().then(function (ab) {
+      goc = new Uint8Array(ab);
+      var k = kiemNoiDung(goc, ten);
+      k.hong.forEach(function (x) { dongKq("h", x); }); k.canh.forEach(function (x) { dongKq("c", x); });
+      if (k.hong.length) throw new Error("T1");
+      dongKq("d", "Nội dung là văn bản HTML UTF-8 (" + coDep(goc.length) + ").");
+      return sha256(goc);
+    }).then(function (h) {
+      kh.sha256Goc = h;
+      return new Response(new Blob([goc]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+    }).then(function (nen) {
+      goc = null;
+      if (nen.byteLength > l.coNen) { dongKq("h", "Bản nén lớn hơn " + coDep(l.coNen) + "."); throw new Error("co"); }
+      kh.coThan = nen.byteLength;
+      return sha256(nen).then(function (h) { kh.sha256Than = h; return nen; });
+    }).then(function (nen) {
+      dongKq("d", "Đã nén gzip: " + coDep(kh.coThan) + " · mã băm SHA-256 " + kh.sha256Goc.slice(0, 16) + "…");
+      S.tep = { ten: ten, kh: kh, than: new Blob([nen], { type: "application/octet-stream" }) };
+      bao("tb1"); $("tiep1").disabled = false;
+    }).catch(function (e) {
+      goc = null; S.tep = null;
+      bao("tb1", "loi", e && (e.message === "T1" || e.message === "co") ? "Tệp chưa đạt kiểm tra sơ bộ — chưa gửi gì lên máy chủ." : "Không đọc được tệp trên máy này.");
+    });
+  }
+
+  // ---------- B2: salt -> PBKDF2 (WebCrypto, NFC) -> K khong xuat duoc ----------
+  function xacThuc() {
+    var tk = $("tk").value.trim().toLowerCase(), mk = $("mk").value;
+    bao("tb2");
+    if (!MAU_TK.test(tk) || !mk) { $("mk").value = ""; bao("tb2", "loi", "Nhập tài khoản (chữ thường, số, gạch ngang) và mật khẩu."); return; }
+    $("xacThuc").disabled = true;
+    bao("tb2", "tin", "Đang tạo khoá ký trên máy (khoảng 1–3 giây)…");
+    goi("/upload/salt?tk=" + tk).then(function (r) {
+      if (r.s !== 200 || !HEX32.test(r.d.salt || "") || !(r.d.iter >= 100000 && r.d.iter <= 10000000)) { $("mk").value = ""; throw { s: r.s }; }
+      var mkBytes = enc.encode(mk.normalize("NFC")); mk = null; $("mk").value = "";
+      return crypto.subtle.importKey("raw", mkBytes, "PBKDF2", false, ["deriveKey"]).then(function (goc) {
+        mkBytes.fill(0);
+        return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: tuHex(r.d.salt), iterations: r.d.iter }, goc,
+                                       { name: "HMAC", hash: "SHA-256", length: 256 }, false, ["sign"]);
+      });
+    }).then(function (K) {
+      S.K = K; S.tk = tk; S.kLuc = Date.now();
+      S.kHen = setTimeout(function () { if (!S.dangGui && S.K) { boKhoa(); hien("b2"); bao("tb2", "canh", "Quá 10 phút chưa nộp — khoá ký tạm đã được xoá, vui lòng đăng nhập lại."); } }, HAN_KHOA);
+      $("tkHien").textContent = tk; bao("tb2"); bao("tb3"); hien("b3"); $("otp").focus();
+    }).catch(function (e) {
+      mk = null; $("mk").value = "";
+      bao("tb2", "loi", thongBao(e && e.s, {}));
+    }).then(function () { $("xacThuc").disabled = false; });
+  }
+
+  function thongBao(s, d) {
+    var loi = (d && d.loi) || "";
+    if (s === 401 && loi === "sai-thong-tin-dang-nhap") return LOI_DANG_NHAP;
+    if (s === 401) return "Phiên ký đã hết hạn. Nhập mã 6 số mới rồi bấm Nộp lại.";
+    if (s === 409) return "Mã 6 số này đã được dùng. Chờ mã mới trên điện thoại rồi nộp lại.";
+    if (s === 413) return "Tệp vượt cỡ tối đa máy chủ cho phép.";
+    if (s === 422) return "Máy chủ từ chối tên tệp (không đúng mẫu đã khai báo). Đổi tên đúng mẫu rồi nộp lại.";
+    if (s === 403) return "Tài khoản này không được nộp loại dữ liệu này.";
+    if (s === 415) return "Loại dữ liệu này chưa được mở tiếp nhận.";
+    if (s === 400) return "Máy chủ từ chối khai báo tệp (" + String(loi).slice(0, 60) + "). Chọn lại tệp và nộp lại.";
+    if (s === 429) return "Thao tác quá nhiều lần trong thời gian ngắn. Chờ 1 phút rồi thử lại.";
+    if (s === 502) return "Máy chủ tiếp nhận đang tạm ngừng (bảo trì). Vui lòng thử lại sau.";
+    if (s === 503) return "Cổng nộp dữ liệu đang tạm đóng hoặc máy chủ đang bận. Vui lòng thử lại sau.";
+    if (s === 0 || s == null) return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.";
+    return "Máy chủ báo lỗi (" + s + "). Vui lòng thử lại sau.";
+  }
+
+  // ---------- B3: /nonce -> proof -> POST /upload (Blob co do dai, khong chunked) ----------
+  function nop() {
+    var otp = $("otp").value.trim(); $("otp").value = "";
+    bao("tb3");
+    if (!/^[0-9]{6}$/.test(otp)) { bao("tb3", "loi", "Mã 6 số gồm đúng 6 chữ số."); return; }
+    if (!S.K || Date.now() - S.kLuc > HAN_KHOA) { boKhoa(); hien("b2"); bao("tb2", "canh", "Khoá ký tạm đã hết hạn, vui lòng đăng nhập lại."); return; }
+    if (!S.tep) { boKhoa(); hien("b1"); return; }
+    var kh = S.tep.kh, tk = S.tk, token;
+    $("nop").disabled = true; S.dangGui = true;
+    bao("tb3", "tin", "Đang gửi " + coDep(kh.coThan) + "…");
+    layToken().then(function (t) {
+      token = t;
+      return ky(["FG-UPLOAD-1", "POST", "/upload", tk, token, kh.loai, kh.tenB64, kh.nen, String(kh.coThan), kh.sha256Than, String(kh.coGoc), kh.sha256Goc, otp]);
+    }).then(function (proof) {
+      var td = { "Content-Type": "application/octet-stream", "X-FG-Tk": tk, "X-FG-Token": token, "X-FG-Otp": otp, "X-FG-Proof": proof,
+                 "X-FG-Loai": kh.loai, "X-FG-Ten": kh.tenB64, "X-FG-Nen": kh.nen, "X-FG-Sha256-Than": kh.sha256Than,
+                 "X-FG-Co-Goc": String(kh.coGoc), "X-FG-Sha256-Goc": kh.sha256Goc };
+      otp = null; S.guiLuc = new Date();
+      return goi("/upload", { method: "POST", headers: td, body: S.tep.than });
+    }, function () { return { s: 0, d: {} }; }).then(function (r) {
+      $("nop").disabled = false;
+      if (r.s === 202 && HEX32.test(r.d.ma || "")) { S.ma = r.d.ma; batDauTheoDoi(); return; }
+      S.dangGui = false;
+      var tb = thongBao(r.s, r.d);
+      if (r.s === 401 && r.d.loi === "sai-thong-tin-dang-nhap") { boKhoa(); hien("b2"); bao("tb2", "loi", tb); $("tk").focus(); return; }
+      if ([400, 413, 422].indexOf(r.s) >= 0) { boKhoa(); S.tep = null; $("tiep1").disabled = true; xoa($("kqKiem")); hien("b1"); bao("tb1", "loi", tb); return; }
+      if (r.s === 403 || r.s === 415) { boKhoa(); hien("b2"); bao("tb2", "loi", tb); return; }
+      bao("tb3", r.s === 409 || r.s === 401 ? "canh" : "loi", tb);
+    });
+  }
+
+  // ---------- B4: hoi /upload/trang-thai moi 6 s, token dung lai <= 240 s ----------
+  function batDauTheoDoi() {
+    S.nhatKy = []; xoa($("dongThoiGian")); bao("tb4"); hien("b4");
+    var bd = Date.now(), cuoi = null, loiLienTiep = 0;
+    ghiDong("Máy chủ đã nhận tệp — mã tiếp nhận " + S.ma);
+    function vong() {
+      if (Date.now() - bd > HAN_CHO) { ketThuc(null, "Quá 15 phút chưa có kết quả cuối — tra lại với IT bằng mã tiếp nhận."); return; }
+      var p = (!S.token || Date.now() - S.tokenLuc > TOKEN_SONG) ? layToken() : Promise.resolve(S.token);
+      p.then(function (token) {
+        return ky(["FG-UPLOAD-TT-1", "GET", "/upload/trang-thai", S.tk, token, S.ma]).then(function (proof) {
+          return goi("/upload/trang-thai?ma=" + S.ma, { headers: { "X-FG-Tk": S.tk, "X-FG-Token": token, "X-FG-Proof": proof } });
+        });
+      }).then(function (r) {
+        if (r.s === 200 && r.d.ma === S.ma) {
+          loiLienTiep = 0; bao("tb4");
+          var tt = String(r.d.trangThai || "");
+          if (tt !== cuoi) { cuoi = tt; var m = TRANG_THAI[tt] || [tt, "cho"]; $("ttHien").textContent = m[0]; $("ttHien").className = "tt " + m[1]; ghiDong(m[0]); }
+          if (XONG.indexOf(tt) >= 0) { ketThuc(r.d); return; }
+        } else {
+          if (r.s === 401 && r.d.loi !== "sai-thong-tin-dang-nhap") S.token = "";
+          else if (r.s === 401 || r.s === 404) { ketThuc(null, r.s === 404 ? "Máy chủ không tìm thấy mã tiếp nhận — tra lại với IT." : LOI_DANG_NHAP); return; }
+          loiLienTiep++; bao("tb4", "canh", "Chưa hỏi được trạng thái (" + thongBao(r.s, r.d) + ") — sẽ thử lại.");
+        }
+        setTimeout(vong, r.s === 429 ? 30000 : NGHI);
+      }, function () { loiLienTiep++; setTimeout(vong, NGHI); });
+    }
+    setTimeout(vong, 1500);
+  }
+  function ghiDong(t) { var d = new Date(); S.nhatKy.push([d, t]); $("dongThoiGian").appendChild(el("li", null, d.toLocaleTimeString("vi-VN", { hour12: false }) + " — " + t)); }
+
+  // ---------- B5: bien nhan tren trang ----------
+  function ketThuc(d, loiTxt) {
+    S.dangGui = false; boKhoa();
+    var kh = S.tep.kh, tt = d ? String(d.trangThai) : "", m = TRANG_THAI[tt] || [loiTxt || "Chưa có kết quả cuối", "canh"];
+    $("kqCuoi").textContent = m[0]; $("kqCuoi").className = "tt " + m[1];
+    var bn = $("bienNhan"); xoa(bn);
+    [["Mã tiếp nhận", S.ma, "mono"], ["Loại dữ liệu", S.l.ten + " (" + S.loai + ")"], ["Phòng", PHONG[S.l.phong].ten], ["Tài khoản nộp", S.tk],
+     ["Tên tệp", S.tep.ten], ["Cỡ tệp", coDep(kh.coGoc) + " (nén gửi đi " + coDep(kh.coThan) + ")"], ["SHA-256 bản gốc", kh.sha256Goc, "mono"],
+     ["Gửi lúc (giờ máy này)", S.guiLuc ? gio(S.guiLuc) : "—"], ["Kết quả", m[0]], ["Chi tiết máy chủ", d && d.chiTiet ? String(d.chiTiet) : (loiTxt || "—")],
+     ["Máy chủ cập nhật lúc", d && d.capNhat ? String(d.capNhat).replace("T", " ") : "—"]].forEach(function (x) {
+      var tr = el("tr"); tr.appendChild(el("th", null, x[0])); tr.appendChild(el("td", x[2] || null, x[1])); bn.appendChild(tr);
+    });
+    bao("tb5", "tin", "Lưu biên nhận: bấm \"In biên nhận\" (chọn Lưu thành PDF) hoặc chép mã tiếp nhận gửi IT khi cần tra cứu.");
+    hien("b5");
+  }
+
+  // ---------- gan su kien ----------
+  var vung = $("vung"), inp = $("tep");
+  vung.addEventListener("click", function () { inp.click(); });
+  vung.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
+  inp.addEventListener("change", function () { chonTep(inp.files[0]); inp.value = ""; });
+  vung.addEventListener("dragover", function (e) { e.preventDefault(); vung.classList.add("over"); });
+  vung.addEventListener("dragleave", function () { vung.classList.remove("over"); });
+  vung.addEventListener("drop", function (e) { e.preventDefault(); vung.classList.remove("over"); if (e.dataTransfer.files.length === 1) chonTep(e.dataTransfer.files[0]); else bao("tb1", "loi", "Mỗi lần chỉ nộp 1 tệp."); });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+  $("tiep1").addEventListener("click", function () { if (S.tep) { bao("tb2"); hien("b2"); $("tk").focus(); } });
+  $("xacThuc").addEventListener("click", xacThuc);
+  $("mk").addEventListener("keydown", function (e) { if (e.key === "Enter") xacThuc(); });
+  $("lai2").addEventListener("click", function () { $("mk").value = ""; hien("b1"); });
+  $("nop").addEventListener("click", function () { nop(); });
+  $("otp").addEventListener("keydown", function (e) { if (e.key === "Enter") nop(); });
+  $("otp").addEventListener("input", function () { var v = $("otp").value.replace(/[^0-9]/g, "").slice(0, 6); if (v !== $("otp").value) $("otp").value = v; });
+  $("lai3").addEventListener("click", function () { $("otp").value = ""; boKhoa(); hien("b2"); });
+  $("chepMa").addEventListener("click", function () {
+    navigator.clipboard.writeText(S.ma).then(function () { bao("tb5", "tot", "Đã chép mã tiếp nhận " + S.ma + "."); }, function () { bao("tb5", "canh", "Trình duyệt không cho chép — hãy bôi đen mã tiếp nhận để chép."); });
+  });
+  $("inBn").addEventListener("click", function () { window.print(); });
+  $("nopKhac").addEventListener("click", function () { S.tep = null; S.ma = ""; xoa($("kqKiem")); $("tiep1").disabled = true; bao("tb1"); hien("b1"); });
+  $("veBc").addEventListener("click", function () { location.href = S.l.baoCao; });
+  window.addEventListener("beforeunload", function (e) { if (S.dangGui) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("pagehide", function () { boKhoa(); $("mk").value = ""; $("otp").value = ""; });
+
+  if (!window.crypto || !crypto.subtle || typeof CompressionStream !== "function") {
+    hien("b1"); $("vung").classList.add("an"); bao("tb1", "loi", "Trình duyệt này quá cũ (thiếu WebCrypto/CompressionStream). Dùng Microsoft Edge hoặc Google Chrome bản mới.");
+    return;
+  }
+  khoiDong();
+})();
+</script>
+</body>
+</html>

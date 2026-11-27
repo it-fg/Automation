@@ -121,6 +121,7 @@
     transition: transform .15s ease, box-shadow .15s ease, color .15s ease, border-color .15s ease;
   }
   .navicon-btn span { font-size: 13px; line-height: 1; }
+  a.navicon-btn { text-decoration: none; }   /* [CT-05b3b] B6: nut "Nop bao cao" la lien ket */
   .navicon-btn:hover { transform: translateY(-2px); box-shadow: 0 3px 6px rgba(20,18,14,.08), 0 10px 20px rgba(20,18,14,.14); color: var(--brand-red-ink); border-color: rgba(200,0,31,.25); }
   .pagehead h1 { font-size: 20px; margin: 6px 0 2px; font-weight: 700; color: var(--text-primary); }
   .pagehead .subtitle { color: var(--text-secondary); font-size: 13.5px; }
@@ -589,6 +590,7 @@
   .emb-src b { color: var(--text-primary); }
   .emb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good-ink); box-shadow: 0 0 0 3px var(--good-bg); flex-shrink: 0; }
   .emb-sep { color: var(--border-lt); }
+  .emb-act { display: flex; gap: 8px; flex-wrap: wrap; }   /* [CT-05b3b] B6: cum nut thanh nguon */
   .emb-note { margin-top: 10px; font-size: 12px; color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 10px; padding: 8px 12px; }
   .emb-frame { position: relative; margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-lt); box-shadow: var(--shadow); background: #0d0e11; }
   .emb-frame iframe { display: block; width: 100%; height: max(640px, calc(100vh - 260px)); border: 0; }
@@ -1267,6 +1269,7 @@ const EXTERNAL_REPORTS = {
     sourceName: "Trung tâm Báo cáo Dòng tiền (Ban Tài Chính)",
     schedule: "08:30 và 18:30, Thứ 2 – Thứ 6",
     note: "Báo cáo hiển thị nguyên bản từ công cụ của Ban Tài Chính. Tab “Tải dữ liệu lên” chỉ để xem: file tải vào đây chỉ hiện tạm trên máy của Anh/Chị, không cập nhật lên hệ thống.",
+    upload: { phong: "taichinh", loai: "DongTien" }, // [CT-05b3b] C5 B6: nut "Nop bao cao" -> upload.html (Trung tam nop du lieu)
   },
 };
 
@@ -1359,7 +1362,7 @@ async function decryptExternalReport(route, deptDekBytes, doc) {
   return {
     kind: "embedded-html", title: ext.title, subtitle: ext.subtitle, kpis: [], sidebar: [],
     source: { name: ext.sourceName, schedule: ext.schedule, syncedAt: doc.updatedAt },
-    note: ext.note, html,
+    note: ext.note, html, upload: ext.upload || null,
   };
 }
 
@@ -1416,7 +1419,10 @@ function renderEmbeddedBody(body, dept, report, sidebarItems) {
           '<div class="emb-src"><span class="emb-dot"></span><span>Nguồn: <b>' + esc(src.name || "") + '</b></span>' +
             '<span class="emb-sep">|</span><span>Đồng bộ tự động ' + esc(src.schedule || "") + '</span>' +
             '<span class="emb-sep">|</span><span>Lần đồng bộ gần nhất: <b>' + esc(fmtVNTime(src.syncedAt) || "—") + '</b></span></div>' +
-          '<button class="navicon-btn" id="emb-full" type="button"><span>⛶</span> Toàn màn hình</button>' +
+          '<span class="emb-act">' +
+            (report.upload ? '<a class="navicon-btn" id="emb-upload" href="upload.html?phong=' + encodeURIComponent(report.upload.phong) + '&amp;loai=' + encodeURIComponent(report.upload.loai) + '" target="_blank" rel="noopener noreferrer" title="Mở Trung tâm nộp dữ liệu (thẻ mới)"><span>⬆</span> Nộp báo cáo</a>' : '') +
+            '<button class="navicon-btn" id="emb-full" type="button"><span>⛶</span> Toàn màn hình</button>' +
+          '</span>' +
         '</div>' +
         (report.note ? '<div class="emb-note">ⓘ ' + esc(report.note) + '</div>' : '') +
         '<div class="emb-frame" id="emb-frame"><iframe id="emb-iframe" sandbox="allow-scripts allow-downloads allow-popups" referrerpolicy="no-referrer" title="' + esc(report.title) + '"></iframe>' +
